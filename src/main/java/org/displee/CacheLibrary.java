@@ -21,6 +21,11 @@ import org.displee.utilities.Constants;
  */
 public class CacheLibrary {
 
+	public interface CLLogger {
+		void log(String s);
+	}
+	public static CLLogger LOGGER = System.out::println;
+
 	/**
 	 * An array of indices of this cache.
 	 */

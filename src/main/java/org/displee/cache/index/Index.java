@@ -1,7 +1,9 @@
 package org.displee.cache.index;
 
 import java.io.RandomAccessFile;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.Optional;
 
 import org.displee.CacheLibrary;
 import org.displee.CacheLibraryMode;
@@ -15,6 +17,8 @@ import org.displee.utilities.Compression.CompressionType;
 import org.displee.utilities.Constants;
 import org.displee.utilities.HashGenerator;
 import org.displee.utilities.Whirlpool;
+
+import static java.lang.String.format;
 
 /**
  * A class that represents a single index inside the cache.
@@ -130,7 +134,13 @@ public class Index extends ReferenceTable {
 			if (listener != null) {
 				listener.notify((i / updateCount) * 80.0, "Repacking archive " + archive.getId() + "...");
 			}
-			final byte[] compressed = Compression.compress(archive.write(new OutputStream(0)), super.id == 7 ? CompressionType.NONE : CompressionType.GZIP, keys, archive.getRevision());
+			byte[] compressed;
+			try {
+				compressed = Compression.compress(archive.write(new OutputStream(0)), super.id == 7 ? CompressionType.NONE : CompressionType.GZIP, keys, archive.getRevision());
+			} catch (NullPointerException e) {
+				System.err.println("\tadditional info: index "+id+" packing archive "+archive.getInfo());
+				throw e;
+			}
 			archive.setCRC(HashGenerator.getCRCHash(compressed, 0, compressed.length - 2));
 			archive.setWhirlpool(Whirlpool.getHash(compressed, 0, compressed.length - 2));
 			final ArchiveSector backup = readArchiveSector(archive.getId());
@@ -370,6 +380,7 @@ public class Index extends ReferenceTable {
 				try {
 					super.getArchive(archive, xteas == null ? null : xteas[archive]);
 				} catch(Throwable t) {
+					System.err.println(format("archive unpack fail %s %s %s", archive, Arrays.deepToString(xteas), Arrays.stream(super.archives).filter(e -> e.getId() == archive).findAny().map(Archive::getInfo)));
 					t.printStackTrace();
 				}
 			}

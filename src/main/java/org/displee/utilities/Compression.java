@@ -4,6 +4,8 @@ import org.displee.cache.index.archive.ArchiveSector;
 import org.displee.io.impl.InputStream;
 import org.displee.io.impl.OutputStream;
 
+import java.util.Arrays;
+
 /**
  * A class used to (de)compress the data of an {@link ArchiveSector}.
  * @author Displee
@@ -37,6 +39,8 @@ public class Compression {
 			break;
 		}
 		outputStream.writeByte(compressionType.ordinal());
+		if (compressed == null)
+			throw new NullPointerException("null compressed byte[] - "+uncompressed+" "+compressionType+" "+ Arrays.toString(xteas) +" "+revision);
 		outputStream.writeInt(compressed.length);
 		if (!compressionType.equals(CompressionType.NONE)) {
 			outputStream.writeInt(uncompressed.length);

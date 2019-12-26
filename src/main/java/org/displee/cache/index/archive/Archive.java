@@ -119,6 +119,8 @@ public class Archive implements Container {
 			}
 			byte[][] filesData = new byte[fileIds.length][];
 			for (int i = 0; i < fileIds.length; i++) {
+				if (filesSize[i] < 0)
+					throw new NegativeArraySizeException("fileId["+i+"] id "+fileIds[i]+" has negsize "+filesSize[i]);
 				filesData[i] = new byte[filesSize[i]];
 				filesSize[i] = 0;
 			}

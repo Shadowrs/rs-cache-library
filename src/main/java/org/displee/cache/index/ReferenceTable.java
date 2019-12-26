@@ -2,6 +2,7 @@ package org.displee.cache.index;
 
 import java.io.FileNotFoundException;
 import java.util.*;
+import java.util.logging.Logger;
 
 import org.displee.CacheLibrary;
 import org.displee.CacheLibraryMode;
@@ -210,13 +211,16 @@ public class ReferenceTable implements Container {
 		} else {
 			outputStream.writeShort(archives.length);
 		}
+		ArrayList<Integer> archivesList = new ArrayList<>(archiveIds.length);
 		for (int i = 0; i < archives.length; i++) {
+			archivesList.add(archiveIds[i] - (i == 0 ? 0 : archiveIds[i - 1]));
 			if (version >= 7) {
 				outputStream.writeBigSmart(archiveIds[i] - (i == 0 ? 0 : archiveIds[i - 1]));
 			} else {
 				outputStream.writeShort(archiveIds[i] - (i == 0 ? 0 : archiveIds[i - 1]));
 			}
 		}
+		CacheLibrary.LOGGER.log("encoded archive ids: "+Arrays.toString(archivesList.toArray()));
 		if (named) {
 			for (int i = 0; i < archives.length; i++) {
 				outputStream.writeInt(archives[i].getName());
